@@ -1,117 +1,135 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react';
+import type { Schedule, SchedulerRunResult } from '../shared/python-api';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [connected, setConnected] = useState(false);
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [newName, setNewName] = useState('');
+  const [schedulerResult, setSchedulerResult] = useState<SchedulerRunResult | null>(
+    null,
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setError(null);
+    try {
+      const health = await window.electronAPI.getPythonHealth();
+      setConnected(health.status === 'ok');
+
+      const { schedules: rows } = await window.electronAPI.listSchedules();
+      setSchedules(rows);
+    } catch (err) {
+      setConnected(false);
+      setError(err instanceof Error ? err.message : 'Cannot reach Flask API');
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newName.trim()) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      await window.electronAPI.createSchedule(newName.trim());
+      setNewName('');
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Create failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRunScheduler() {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await window.electronAPI.runScheduler({
+        scheduleIds: schedules.map((s) => s.id),
+      });
+      setSchedulerResult(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Scheduler run failed');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+    <main className="app">
+      <header>
+        <h1>Electron ↔ Flask</h1>
+        <p className="subtitle">React → Electron → Flask (Python) → SQLite</p>
+      </header>
+
+      <section className="card">
+        <h2>Flask API</h2>
+        <p>
+          <span className={`badge badge-${connected ? 'ok' : 'warn'}`}>
+            {connected ? 'connected' : 'disconnected'}
+          </span>
+        </p>
+        <button type="button" onClick={() => void refresh()} disabled={loading}>
+          Test connection
         </button>
       </section>
 
-      <div className="ticks"></div>
+      <section className="card">
+        <h2>Schedules</h2>
+        <form className="row" onSubmit={(e) => void handleCreate(e)}>
+          <input
+            type="text"
+            placeholder="Schedule name"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            disabled={loading}
+          />
+          <button type="submit" disabled={loading || !newName.trim()}>
+            Add
+          </button>
+        </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
+        {schedules.length === 0 ? (
+          <p className="muted">No rows yet — add one to verify SQLite via Flask.</p>
+        ) : (
+          <ul className="schedule-list">
+            {schedules.map((s) => (
+              <li key={s.id}>
+                <strong>{s.name}</strong>
+                <span>{s.status}</span>
+                <time>{new Date(s.created_at).toLocaleString()}</time>
+              </li>
+            ))}
           </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
+        )}
+
+        <button
+          type="button"
+          className="primary"
+          onClick={() => void handleRunScheduler()}
+          disabled={loading}
+        >
+          Run scheduler stub
+        </button>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {schedulerResult && (
+        <section className="card">
+          <h2>Scheduler JSON</h2>
+          <pre>{JSON.stringify(schedulerResult, null, 2)}</pre>
+        </section>
+      )}
+
+      {error && <p className="error">{error}</p>}
+    </main>
+  );
 }
 
-export default App
+export default App;

@@ -14,6 +14,18 @@ dist-electron
 dist-ssr
 *.local
 
+# Accidental compile output under src/
+src/**/*.js
+
+# Python
+python/__pycache__/
+python/**/__pycache__/
+python/.venv/
+python/data/*.db
+
+# SQLite (if created elsewhere)
+*.db
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

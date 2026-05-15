@@ -1,8 +1,7 @@
 {
   "appId": "com.group-27.electron-template",
   "files": ["dist-electron", "dist-react"],
-  "extraResources": ["dist-electron/preload.cjs", "src/assets/**"],
-  "icon": "./desktopIcon.png",
+  "extraResources": ["python/**"],
   "mac": {
     "target": "dmg"
   },
