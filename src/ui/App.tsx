@@ -116,7 +116,7 @@ function App() {
           onClick={() => void handleRunScheduler()}
           disabled={loading}
         >
-          Run scheduler stub
+          Run CP-SAT scheduler
         </button>
       </section>
 

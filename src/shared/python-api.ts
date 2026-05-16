@@ -33,11 +33,19 @@ export interface ScheduleCreateResponse {
   schedule: Schedule;
 }
 
+export interface SchedulerAssignment {
+  scheduleId: number;
+  start: number;
+  end: number;
+}
+
 export interface SchedulerRunResult {
   status: string;
   message: string;
+  solver?: string;
+  solverStatus?: string;
   input: Record<string, unknown>;
-  assignments: unknown[];
+  assignments: SchedulerAssignment[];
 }
 
 export interface ElectronAPI {

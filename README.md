@@ -25,7 +25,7 @@ electron-template/
 │   ├── config.py                # Host, port, DB path
 │   ├── api/routes.py            # HTTP routes (Blueprint)
 │   ├── db/database.py           # SQLite setup & queries
-│   ├── scheduler/engine.py      # Scheduler stub (add CP-SAT here)
+│   ├── scheduler/engine.py      # CP-SAT demo (extend with real constraints)
 │   ├── data/                    # scheduler.db (created at runtime)
 │   └── requirements.txt
 │
@@ -56,7 +56,7 @@ electron-template/
 | GET | `/health` | Check that Flask is running |
 | GET | `/api/schedules` | List schedules from SQLite |
 | POST | `/api/schedules` | Create a schedule (`{ "name": "..." }`) |
-| POST | `/api/scheduler/run` | Run scheduler stub (JSON body) |
+| POST | `/api/scheduler/run` | Run CP-SAT scheduler (JSON body) |
 
 Default URL: `http://127.0.0.1:8765`
 
@@ -92,5 +92,5 @@ Packaged builds include the `python/` folder and let Electron start Flask automa
 ## Extending
 
 1. **New API** — Add a route in `python/api/routes.py`, add the path to `PYTHON_ROUTES` in `src/shared/python-api.ts`, and add a method on `electronAPI` in `preload.ts`.
-2. **Scheduler** — Implement logic in `python/scheduler/engine.py`.
+2. **Scheduler** — Extend `python/scheduler/engine.py` (minimal no-overlap CP-SAT demo is included).
 3. **Database** — Add tables/queries in `python/db/database.py`.
