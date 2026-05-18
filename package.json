@@ -5,9 +5,10 @@
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
-    "dev": "npm-run-all --parallel --race dev:react dev:electron",
+    "dev": "npm-run-all --parallel --race dev:react dev:electron dev:flask",
     "dev:react": "vite",
     "dev:electron": "npm run transpile:electron && cross-env NODE_ENV=development electron .",
+    "dev:flask": "python python/app.py",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
